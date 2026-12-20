@@ -1,0 +1,133 @@
+{
+  "name": "Shopify App Store Vendor Leads & Pricing Intelligence (Apify) -> CSV",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1f0c7d2-0001-4c1e-9a10-000000000001",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "id": "a1f0c7d2-0002-4c1e-9a10-000000000002",
+      "name": "Every day 06:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/maor-data-labs~shopify-app-store-vendor-leads/run-sync-get-dataset-items?format=json&clean=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"categoryUrls\": [\n    {\n      \"url\": \"https://apps.shopify.com/categories/store-design\"\n    }\n  ],\n  \"searchTerms\": [],\n  \"maxItems\": 20\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a1f0c7d2-0003-4c1e-9a10-000000000003",
+      "name": "Run shopify-app-store-vendor-leads on Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        100
+      ],
+      "notes": "Create an 'HTTP Header Auth' credential: Name = Authorization, Value = Bearer <YOUR_APIFY_TOKEN> (Apify Console > Settings > API & Integrations)."
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "shopify-app-store-vendor-leads.csv"
+        }
+      },
+      "id": "a1f0c7d2-0004-4c1e-9a10-000000000004",
+      "name": "Save results as CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Shopify App Store Vendor Leads & Pricing Intelligence\nRuns the Apify Actor [maor-data-labs/shopify-app-store-vendor-leads](https://apify.com/maor-data-labs/shopify-app-store-vendor-leads) and returns every result as a row. Replace the CSV node with Google Sheets, Airtable, Postgres or a webhook to push the data anywhere.",
+        "height": 200,
+        "width": 420
+      },
+      "id": "a1f0c7d2-0005-4c1e-9a10-000000000005",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        -260
+      ]
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Run shopify-app-store-vendor-leads on Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every day 06:00": {
+      "main": [
+        [
+          {
+            "node": "Run shopify-app-store-vendor-leads on Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run shopify-app-store-vendor-leads on Apify": {
+      "main": [
+        [
+          {
+            "node": "Save results as CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
