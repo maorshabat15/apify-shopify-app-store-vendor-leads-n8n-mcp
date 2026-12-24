@@ -4,6 +4,40 @@
 
 Turn the public Shopify App Store into a vendor database: app developers, public support emails, websites, ratings, review counts, pricing plans, launch dates and categories.
 
+<!-- why:start -->
+## What buyers complain about in lead tools, and what this Actor does
+
+| What buyers complain about | What happens here |
+|---|---|
+| Contact details that turn out missing or wrong | `supportEmail` is the address the developer publishes on the listing. When there is none, the field is left out. `developerWebsite` is never a privacy-policy generator, a help desk or a free-mail provider. |
+| Runs that come back empty | The source is the public App Store itself. A page that fails with a temporary error is retried, then named in the log, and the other sources continue. |
+| Bills that surprise | You pay per result, one row per app, and `maxItems` caps the run before it starts. |
+
+**What it does not do:** It returns support contacts of vendors, not personal emails of named people.
+
+### Copy and paste: Claude (MCP)
+
+```bash
+claude mcp add --transport http apify "https://mcp.apify.com/?actors=maor-data-labs/shopify-app-store-vendor-leads" --header "Authorization: Bearer YOUR_APIFY_TOKEN"
+```
+
+Then ask: *"Run maor-data-labs/shopify-app-store-vendor-leads on these Shopify app vendors and give me a table."*
+
+### Copy and paste: n8n
+
+HTTP Request node, method `POST`, header `Authorization: Bearer YOUR_APIFY_TOKEN`, JSON body = the Actor input:
+
+```text
+https://api.apify.com/v2/acts/maor-data-labs~shopify-app-store-vendor-leads/run-sync-get-dataset-items
+```
+
+Ready workflow file: [n8n-workflow.json](https://github.com/maorshabat15/apify-shopify-app-store-vendor-leads-n8n-mcp/blob/main/n8n-workflow.json)
+
+### Free sample: 25 rows from your own target
+
+[Ask for a free sample](https://github.com/maorshabat15/apify-shopify-app-store-vendor-leads-n8n-mcp/issues/new?title=Free+25-row+sample&body=Target%3A%20) with the public site or search term you care about. You get up to 25 live rows as CSV. The request is public, so leave out private details.
+<!-- why:end -->
+
 This repository holds ready-made integrations for the Apify Actor
 [`maor-data-labs/shopify-app-store-vendor-leads`](https://apify.com/maor-data-labs/shopify-app-store-vendor-leads), so you can push its data into **n8n, Make (Integromat), Clay, Google
 Sheets, Zapier** or any **AI agent over MCP** without writing a scraper.
